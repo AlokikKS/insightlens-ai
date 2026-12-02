@@ -155,8 +155,7 @@ export function Results({
 
         {/* Footer note */}
         <p className="mt-10 text-center text-xs text-ink-400">
-          Insights generated from placeholder data · Connect OpenRouter to analyze
-          your own reviews
+          Insights calculated from the uploaded CSV in your browser
         </p>
       </main>
     </div>

@@ -1,5 +1,6 @@
-import { ArrowLeft, FileText, Key, Sparkles, UploadCloud } from 'lucide-react';
+import { ArrowLeft, FileText, Sparkles, UploadCloud } from 'lucide-react';
 import { useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent } from 'react';
 import { Button } from './ui/Button';
 import { Card, CardHeader } from './ui/Card';
 import { Badge } from './ui/Badge';
@@ -7,18 +8,20 @@ import { Logo } from './ui/Logo';
 
 interface DashboardProps {
   onBack: () => void;
-  onAnalyze: () => void;
+  onAnalyze: (file: File) => void;
+  error?: string | null;
 }
 
-export function Dashboard({ onBack, onAnalyze }: DashboardProps) {
+export function Dashboard({ onBack, onAnalyze, error }: DashboardProps) {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileSize, setFileSize] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [apiKey, setApiKey] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (file: File | undefined) => {
     if (!file) return;
+    setSelectedFile(file);
     setFileName(file.name);
     const kb = file.size / 1024;
     setFileSize(
@@ -26,17 +29,17 @@ export function Dashboard({ onBack, onAnalyze }: DashboardProps) {
     );
   };
 
-  const onDrop = (e: React.DragEvent) => {
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
     handleFile(e.dataTransfer.files?.[0]);
   };
 
-  const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     handleFile(e.target.files?.[0]);
   };
 
-  const canAnalyze = Boolean(fileName);
+  const canAnalyze = Boolean(selectedFile);
 
   return (
     <div className="min-h-screen bg-ink-50">
@@ -67,8 +70,8 @@ export function Dashboard({ onBack, onAnalyze }: DashboardProps) {
             Analyze your reviews
           </h1>
           <p className="mt-2 text-ink-500 max-w-xl">
-            Upload a CSV of customer reviews, connect your AI key, and generate a
-            full product insights dashboard.
+            Upload a CSV of customer reviews and get a dashboard calculated from
+            the feedback in that file.
           </p>
         </div>
 
@@ -150,50 +153,44 @@ export function Dashboard({ onBack, onAnalyze }: DashboardProps) {
             </Card>
           </div>
 
-          {/* API configuration — spans 2 */}
+          {/* Analysis details — spans 2 */}
           <div className="lg:col-span-2 animate-fade-up" style={{ animationDelay: '120ms' }}>
             <Card padding="lg" className="h-full">
               <CardHeader
-                icon={<Key size={18} />}
-                title="Connect AI"
-                subtitle="Powered by OpenRouter"
+                icon={<Sparkles size={18} />}
+                title="Review analysis"
+                subtitle="Calculated from your uploaded file"
               />
 
-              <div className="mt-5">
-                <label
-                  htmlFor="apikey"
-                  className="block text-[13px] font-medium text-ink-700 mb-1.5"
-                >
-                  OpenRouter API Key
-                </label>
-                <div className="relative">
-                  <input
-                    id="apikey"
-                    type="password"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    placeholder="sk-or-v1-..."
-                    className="w-full h-11 px-3.5 pr-10 rounded-xl bg-ink-50 border border-ink-200 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:bg-white focus:border-brand-400 focus:ring-2 focus:ring-brand-100 transition-all"
-                  />
-                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-300">
-                    <Key size={15} />
-                  </span>
-                </div>
-                <p className="mt-2 text-xs text-ink-400 leading-relaxed">
-                  Your key stays in your browser and is never stored.
-                </p>
+              <div className="mt-5 space-y-3">
+                {[
+                  'Sentiment distribution',
+                  'Recurring themes and complaints',
+                  'Praised features and requests',
+                  'Prioritized next actions',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2.5 text-sm text-ink-600">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent-500 shrink-0" />
+                    {item}
+                  </div>
+                ))}
               </div>
 
-              <div className="mt-5 rounded-xl bg-accent-50/60 border border-accent-100 px-3.5 py-3 flex items-start gap-2.5">
+              <div className="mt-6 rounded-xl bg-accent-50/60 border border-accent-100 px-3.5 py-3 flex items-start gap-2.5">
                 <Sparkles size={15} className="text-accent-600 mt-0.5 shrink-0" />
                 <p className="text-xs text-accent-700 leading-relaxed">
-                  No key? You can still explore the demo dashboard with
-                  pre-loaded sample insights.
+                  Your CSV is read in this browser. Each analysis uses the file you select.
                 </p>
               </div>
             </Card>
           </div>
         </div>
+
+        {error && (
+          <div className="mt-6 rounded-xl border border-danger-100 bg-danger-50 px-4 py-3 text-sm text-danger-700" role="alert">
+            {error}
+          </div>
+        )}
 
         {/* Analyze */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-up" style={{ animationDelay: '180ms' }}>
@@ -210,7 +207,7 @@ export function Dashboard({ onBack, onAnalyze }: DashboardProps) {
           <Button
             size="lg"
             leftIcon={<Sparkles size={18} />}
-            onClick={onAnalyze}
+            onClick={() => selectedFile && onAnalyze(selectedFile)}
             disabled={!canAnalyze}
             className="w-full sm:w-auto"
           >

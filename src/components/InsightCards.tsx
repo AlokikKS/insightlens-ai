@@ -76,7 +76,7 @@ export function ExecutiveSummaryCard({
       <CardHeader
         icon={<FileText size={18} />}
         title="Executive Summary"
-        subtitle="AI-generated overview"
+        subtitle="Calculated from your uploaded reviews"
         action={<Badge tone="brand" dot>Ready</Badge>}
       />
       <p className="mt-5 text-[15px] leading-relaxed text-ink-700 text-pretty">
@@ -291,7 +291,7 @@ export function RecommendationsCard({
         icon={<Sparkles size={18} />}
         title="Product Recommendations"
         subtitle="Prioritized by impact vs. effort"
-        action={<Badge tone="brand" dot>AI ranked</Badge>}
+        action={<Badge tone="brand" dot>Prioritized</Badge>}
       />
       <div className="mt-5 space-y-3">
         {recommendations.map((r, i) => (
